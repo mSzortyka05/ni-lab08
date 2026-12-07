@@ -120,3 +120,22 @@ def test_tenants_settlements_creation():
     tenants_settlements = manager.create_tenants_settlements(apartment_settlement)
     assert isinstance(tenants_settlements, list)
     assert len(tenants_settlements) == 0
+
+
+def test_apartment_events_report_filters_solved_events():
+    manager = Manager(Parameters())
+    manager.load_additional_data()
+
+    assert len(manager.apartment_events) == 3
+    manager.apartment_events[0].solved = True
+
+    unsolved_events = manager.generate_apartment_events_report('apart-polanka')
+    assert len(unsolved_events) == 2
+    assert all(not event.solved for event in unsolved_events)
+
+    all_events = manager.generate_apartment_events_report('apart-polanka', only_unsolved=False)
+    assert len(all_events) == 3
+    assert all_events[0].solved
+
+    with pytest.raises(ValueError, match="Apartment key does not exist"):
+        manager.generate_apartment_events_report('unknown-apartment')

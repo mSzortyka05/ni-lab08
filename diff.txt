@@ -1,0 +1,48 @@
+diff --git a/README.md b/README.md
+index e57fe67..a33118a 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# NIP rent
++# NI rent
+ 
+ Aplikacja do rozliczania najmowanych mieszkań.
+ 
+@@ -10,4 +10,4 @@ Aplikacja do rozliczania najmowanych mieszkań.
+ python3.12 -m venv venv
+ source venv/bin/activate
+ pip install -r requirements.txt
+-```
+\ No newline at end of file
++```
+diff --git a/tests/test_complex_integration.py b/tests/test_complex_integration.py
+index ebb2f78..d5a6d36 100644
+--- a/tests/test_complex_integration.py
++++ b/tests/test_complex_integration.py
+@@ -119,4 +119,23 @@ def test_tenants_settlements_creation():
+     apartment_settlement = manager.get_settlement('apart-polanka', 2025, 1)
+     tenants_settlements = manager.create_tenants_settlements(apartment_settlement)
+     assert isinstance(tenants_settlements, list)
+-    assert len(tenants_settlements) == 0
+\ No newline at end of file
++    assert len(tenants_settlements) == 0
++
++
++def test_apartment_events_report_filters_solved_events():
++    manager = Manager(Parameters())
++    manager.load_additional_data()
++
++    assert len(manager.apartment_events) == 3
++    manager.apartment_events[0].solved = True
++
++    unsolved_events = manager.generate_apartment_events_report('apart-polanka')
++    assert len(unsolved_events) == 2
++    assert all(not event.solved for event in unsolved_events)
++
++    all_events = manager.generate_apartment_events_report('apart-polanka', only_unsolved=False)
++    assert len(all_events) == 3
++    assert all_events[0].solved
++
++    with pytest.raises(ValueError, match="Apartment key does not exist"):
++        manager.generate_apartment_events_report('unknown-apartment')
+\ No newline at end of file
